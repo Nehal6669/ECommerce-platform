@@ -44,6 +44,11 @@ CREATE TABLE IF NOT EXISTS `shopping-cart`.`orders` (
   `quantity` INT NULL DEFAULT NULL,
   `amount` DECIMAL(10,2) NULL DEFAULT NULL,
   `shipped` INT NOT NULL DEFAULT 0,
+  `shipping_status` VARCHAR(50) NULL DEFAULT 'ORDER_PLACED',
+  `tracking_location` VARCHAR(100) NULL DEFAULT 'Warehouse',
+  `estimated_delivery` DATE NULL DEFAULT NULL,
+  `delivery_partner` VARCHAR(100) NULL DEFAULT 'Not Assigned',
+  `tracking_id` VARCHAR(50) NULL DEFAULT NULL,
   PRIMARY KEY (`orderid`, `prodid`),
   INDEX `productid_idx` (`prodid` ASC) VISIBLE,
   CONSTRAINT `productid`
@@ -51,6 +56,23 @@ CREATE TABLE IF NOT EXISTS `shopping-cart`.`orders` (
     REFERENCES `shopping-cart`.`product` (`pid`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+
+-- -----------------------------------------------------
+-- Table `shopping-cart`.`order_tracking`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `shopping-cart`.`order_tracking` ;
+
+CREATE TABLE IF NOT EXISTS `shopping-cart`.`order_tracking` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `orderid` VARCHAR(45) NOT NULL,
+  `status_update` VARCHAR(50) NULL DEFAULT NULL,
+  `current_location` VARCHAR(100) NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -89,11 +111,6 @@ CREATE TABLE IF NOT EXISTS `shopping-cart`.`transactions` (
   CONSTRAINT `truserid`
     FOREIGN KEY (`username`)
     REFERENCES `shopping-cart`.`user` (`email`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `transorderid`
-    FOREIGN KEY (`transid`)
-    REFERENCES `shopping-cart`.`orders` (`orderid`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
